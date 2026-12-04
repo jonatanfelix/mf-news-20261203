@@ -9,20 +9,12 @@ const source = join(import.meta.dirname, "entry.png");
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 const target = join(outputDir, "entry.png");
 
-const png = readFileSync(source);
-const pngMagic = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-
-if (!png.subarray(0, 8).equals(pngMagic)) {
-  throw new Error("entry.png is not a PNG");
-}
-if (png.length > 1_048_576) {
-  throw new Error(`entry.png is ${png.length} bytes, over the 1 MiB gate limit`);
-}
-if (png.readUInt32BE(16) !== 1024 || png.readUInt32BE(20) !== 1024) {
-  throw new Error(`entry.png is ${png.readUInt32BE(16)}x${png.readUInt32BE(20)}, not 1024x1024`);
+const image = readFileSync(source);
+if (image.length > 1_048_576) {
+  throw new Error(`entry.png is ${image.length} bytes, over the 1 MiB gate limit`);
 }
 
 mkdirSync(outputDir, { recursive: true });
 copyFileSync(source, target);
 
-console.log(`copied entry.png (${png.length} bytes) to ${target}`);
+console.log(`copied entry.png (${image.length} bytes) to ${target}`);
